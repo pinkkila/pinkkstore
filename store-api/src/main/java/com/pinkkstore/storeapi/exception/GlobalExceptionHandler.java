@@ -9,13 +9,43 @@ import com.pinkkstore.storeapi.product.ProductNotFoundException;
 import com.pinkkstore.storeapi.product.ProductNotEnoughStockException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 @Slf4j
 @RestControllerAdvice
-public class GlobalExceptionHandler {
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+    
+    private ProblemDetail createProblemDetail(HttpStatus status, String detail, ErrorType errorType) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(status, detail);
+        problemDetail.setTitle(errorType.getTitle());
+        problemDetail.setType(errorType.toUrn());
+        return problemDetail;
+    }
+    
+    @ExceptionHandler(AccountNotFoundException.class)
+    public ProblemDetail handleAccountNotFound(AccountNotFoundException ex) {
+        log.error(ex.getMessage());
+        return createProblemDetail(
+                HttpStatus.NOT_FOUND,
+                "Service was not able to find the account.",
+                ErrorType.ACCOUNT_NOT_FOUND
+        );
+    }
+    
+    @ExceptionHandler(CartNotFoundException.class)
+    public ResponseEntity<ApiException> handleCartNotFound(CartNotFoundException ex) {
+        log.error(ex.getMessage());
+        var exception = new ApiException(
+                HttpStatus.NOT_FOUND.value(),
+                "Cart not found.",
+                "Service was not able to find the cart."
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception);
+    }
     
     @ExceptionHandler(ProductNotFoundException.class)
     public ResponseEntity<ApiException> handleProductNotFound(ProductNotFoundException ex) {
@@ -35,17 +65,6 @@ public class GlobalExceptionHandler {
                 ex.getMessage()
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(exception);
-    }
-    
-    @ExceptionHandler(CartNotFoundException.class)
-    public ResponseEntity<ApiException> handleCartNotFound(CartNotFoundException ex) {
-        log.error(ex.getMessage());
-        var exception = new ApiException(
-                HttpStatus.NOT_FOUND.value(),
-                "Cart not found.",
-                "Service was not able to find the cart."
-        );
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception);
     }
     
     @ExceptionHandler(OrderNotFoundException.class)
@@ -69,17 +88,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception);
     }
     
-    @ExceptionHandler(AccountNotFoundException.class)
-    public ResponseEntity<ApiException> handleAccountNotFound(AccountNotFoundException ex) {
-        log.error(ex.getMessage());
-        var exception = new ApiException(
-                HttpStatus.NOT_FOUND.value(),
-                "Account not found.",
-                "Service was not able to find the account."
-        );
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception);
-    }
-    
     @ExceptionHandler(PaymentException.class)
     public ResponseEntity<ApiException> handlePaymentException(PaymentException ex) {
         log.error(ex.getMessage());
@@ -94,7 +102,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiException> handleGenericException(Exception ex) {
         log.error("Unexpected error occurred", ex);
-        var error = new ApiException(500, "Internal Server Error", "An unexpected error occurred. Please try again later.");
+        var error = new ApiException(500, "Internal Server Error", "An unexpected error occurred. Please try again " +
+                "later.");
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
     }
 }

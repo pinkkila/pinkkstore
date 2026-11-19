@@ -14,8 +14,8 @@ public class AccountController {
     private final AccountService accountService;
     
     @GetMapping
-    public ResponseEntity<Account> getAccount(Authentication authentication) {
-        return ResponseEntity.ok(accountService.getAccountByAppUsername(authentication));
+    public ResponseEntity<AccountResponse> getAccount(Authentication authentication) {
+        return ResponseEntity.ok(accountService.getAccountResponseByAppUsername(authentication));
     }
     
     

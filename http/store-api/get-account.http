@@ -1,0 +1,5 @@
+### Get Account straight from the store api, should be unauthorized
+GET http://localhost:8090/accounts
+
+### Get Account straight from the store api, should be unauthorized
+GET http://127.0.0.1:8070/api/accounts

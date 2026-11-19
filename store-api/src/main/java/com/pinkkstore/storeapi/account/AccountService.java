@@ -13,6 +13,11 @@ public class AccountService {
         return accountRepository.findByAppUsername(authentication.getName())
                 .orElseThrow(()  -> new AccountNotFoundException(authentication));
     }
+    public AccountResponse getAccountResponseByAppUsername(Authentication authentication) {
+        return accountRepository.findByAppUsername(authentication.getName())
+                .map(this::mapToResponse)
+                .orElseThrow(()  -> new AccountNotFoundException(authentication));
+    }
     
     public void createAccount(String appUsername) {
         accountRepository.save(new Account(null, appUsername, 100.00));
@@ -30,6 +35,10 @@ public class AccountService {
             return true;
         }
         return false;
+    }
+    
+    private AccountResponse mapToResponse(Account account) {
+        return new AccountResponse(account.getId(), account.getAppUsername(), account.getCoins());
     }
     
 }
