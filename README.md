@@ -1,4 +1,4 @@
-# Webstore Platform Project
+# Pinkkstore – Webstore Project
 
 Webstore project with customer-facing online store.
 
@@ -54,12 +54,6 @@ I am bulding a new version: https://github.com/pinkkila/pinkkstore2.
 #### Reverse Proxy (store-reverse-proxy)
 
 - Ensures the frontend and BFF share the same origin, eliminating CORS issues and allowing secure cookies to be set with `SameSite=Lax`.
-
-
-## What's Next
-
-- store-api (resource-server) migration for Spring Monolith
-
 
 ## Store UI Images
 
