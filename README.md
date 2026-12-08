@@ -1,9 +1,8 @@
 # Webstore Platform Project
 
-Webstore platform project that consists of two main applications:
+Webstore project with customer-facing online store.
 
-- Webstore (store-) → customer-facing online store
-- CRM (crm-) → administration and operations panel (❗️In progress, currently only initial placeholder code️)
+I am bulding a new version: https://github.com/pinkkila/pinkkstore2.
 
 ## Key Features
 
