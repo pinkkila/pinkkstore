@@ -1,4 +1,4 @@
-# Pinkkstore – Webstore Project
+# Webstore Project
 
 Webstore project with customer-facing online store.
 
